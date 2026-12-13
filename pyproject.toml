@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aegis-harness"
+version = "0.1.0"
+description = "Deterministic multi-agent coding harness with tiered model routing, durable checkpointing, and independent goal verification"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic",
+    "pydantic-settings",
+    "pyyaml",
+    "anthropic",
+    "openai",
+    "jsonschema",
+]
+
+[tool.setuptools.packages.find]
+include = ["config*", "core*", "backend*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
