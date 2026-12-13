@@ -1,0 +1,53 @@
+# Tiered model routing and fallback policy
+fallback_policy:
+  max_schema_retries_before_fallback: 2
+  request_timeout_seconds: 120
+
+providers:
+  # Tier 1: Primary strong reasoning model for planning and complex edits
+  cloud_primary:
+    type: anthropic
+    model: claude-sonnet-4-6
+    max_tokens: 8192
+    enabled: true
+
+  # Tier 2: Secondary low-cost fast model for verification, batching, and subagents
+  cloud_fast:
+    type: anthropic
+    model: claude-haiku-4-5-20251001
+    max_tokens: 4096
+    enabled: true
+
+  # Tier 3: Reserved local model option
+  local_coder:
+    type: ollama
+    model: qwen2.5-coder:7b
+    max_tokens: 4096
+    enabled: false
+
+# Role-to-provider mapping (all defaults use cloud_primary and cloud_fast)
+roles:
+  # main coordinator: decomposes Task DAG and executes critical code changes
+  coordinator:
+    primary: cloud_primary
+    fallback: cloud_fast
+
+  # independent tool-less evaluator: verifies objective completion evidence
+  evaluator:
+    primary: cloud_fast
+    fallback: cloud_primary
+
+  # parallel workflow worker: uses low-cost model first, escalates on schema failure
+  batch_worker:
+    primary: cloud_fast
+    fallback: cloud_primary
+
+  # isolated read-only subagent: offloads codebase exploration cheaply
+  subagent:
+    primary: cloud_fast
+    fallback: cloud_primary
+
+  # context compactor: summarizes conversation history when token threshold is hit
+  compactor:
+    primary: cloud_fast
+    fallback: cloud_primary
