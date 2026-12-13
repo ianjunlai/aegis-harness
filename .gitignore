@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime & Secrets
+.env
+.runtime/
+.agent/
+*.db
+*.sqlite3
+_reference/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# VsCode
+.vscode/
