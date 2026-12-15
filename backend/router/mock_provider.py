@@ -71,9 +71,9 @@ class MockProvider:
         )
 
         # Estimate realistic mock token counts from prompt and response lengths
-        prompt_chars = len(system) + len(json.dumps(messages, ensure_ascii=False))
+        prompt_chars = len(system) + len(json.dumps(messages, ensure_ascii=False, default=str))
         output_chars = sum(
-            len(b.text) if isinstance(b, TextBlock) else len(json.dumps(b.input))
+            len(b.text) if isinstance(b, TextBlock) else len(json.dumps(b.input, default=str))
             for b in blocks
         )
         usage = UsageStats(
@@ -122,7 +122,7 @@ class MockProvider:
     ) -> list[ContentBlock]:
         """Generate role-appropriate fallback responses when no script is queued."""
         if role == "evaluator":
-            transcript_blob = json.dumps(messages, ensure_ascii=False)
+            transcript_blob = json.dumps(messages, ensure_ascii=False, default=str)
             if "exit_code=0" in transcript_blob:
                 payload = {
                     "ok": True,

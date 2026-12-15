@@ -264,7 +264,7 @@ class HybridRouterClient:
 
         req: dict[str, Any] = {
             "model": model,
-            "messages": messages,
+            "messages": self._to_anthropic_messages(messages),
             "max_tokens": max_tokens,
         }
         if system:
@@ -378,6 +378,35 @@ class HybridRouterClient:
             usage=usage,
             escalated=escalated,
         )
+
+    @staticmethod
+    def _to_anthropic_messages(
+        messages: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Serialize internal TextBlock/ToolUseBlock dataclasses into plain Anthropic dicts."""
+        normalized: list[dict[str, Any]] = []
+        for msg in messages:
+            content = msg.get("content")
+            if isinstance(content, list):
+                blocks: list[Any] = []
+                for item in content:
+                    if isinstance(item, TextBlock):
+                        blocks.append({"type": "text", "text": item.text})
+                    elif isinstance(item, ToolUseBlock):
+                        blocks.append(
+                            {
+                                "type": "tool_use",
+                                "id": item.id,
+                                "name": item.name,
+                                "input": item.input,
+                            }
+                        )
+                    else:
+                        blocks.append(item)
+                normalized.append({"role": msg["role"], "content": blocks})
+            else:
+                normalized.append(msg)
+        return normalized
 
     @staticmethod
     def _to_openai_messages(
