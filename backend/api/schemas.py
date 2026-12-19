@@ -20,7 +20,7 @@ class CreateRunRequest(BaseModel):
     )
     goal_condition: str | None = Field(
         default=None,
-        description="Optional objective completion condition enforced by s17",
+        description="Optional objective completion condition enforced by the goal gatekeeper",
     )
     plan_mode: bool = Field(
         default=False,
